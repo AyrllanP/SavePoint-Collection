@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://xmlns.jcp.org/jsf/html"
+	xmlns:f="http://xmlns.jcp.org/jsf/core"
+	xmlns:p="http://primefaces.org/ui">
+<h:head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<title>SuppliersDataBase</title>
+</h:head>
+
+<h:body>
+	<p:growl id="messages" showDetail="false" />
+	<h1>Suppliers Data Base</h1>
+	<h:form id="formPrincipal">
+		<div style="display: flex; justify-content: space-between; align-items: center;">
+			<p:commandButton value="Create Supplier" icon="ui-icon-plus"
+				oncomplete="PF('dlgNovo').show()"
+				actionListener="#{supplierMB.cleanSupplier}" update=":meuDialogo">
+				<p:resetInput target=":formDialogo:painelNovo" />
+			</p:commandButton>
+			<p:button value='Home' outcome="home"/>
+		</div>
+		
+		<br/>
+	
+		<p:dataTable id="tabelaSuppliers" value="#{supplierMB.listSuppliers}" var="s" 
+		 emptyMessage="Nenhum fornecedor encontrado">
+			<p:column headerText="ID" style="width: 50px">
+				<h:outputText value="#{s.id}"/>
+			</p:column>
+			<p:column headerText="Name">
+				<h:outputText value="#{s.nome}"/>
+			</p:column>
+			<p:column headerText="Foundation" >
+				<h:outputText value="#{s.fundacao}">
+					<f:convertDateTime pattern="dd/MM/yyyy"/>
+				</h:outputText>
+			</p:column>
+			<p:column headerText="Thrist">
+				<h:outputText value="#{s.sede}"/>
+			</p:column>						
+			<p:column headerText="Actions" style="width: 150px; text-align: center">
+		        <p:commandButton icon="ui-icon-pencil" title="Edit"
+		                         actionListener="#{supplierMB.setSupplier(s)}"
+		                         update=":meuDialogo"
+		                         oncomplete="PF('dlgNovo').show()">
+		          				 <p:resetInput target=":formDialogo:painelNovo" />	               
+		        </p:commandButton>
+		                         
+				<p:commandButton icon="ui-icon-search" title="View"
+					actionListener="#{supplierMB.setSupplier(s)}" update=":formView"
+					oncomplete="PF('dlgView').show()" styleClass="ui-button-secondary" />
+					
+				<p:commandButton icon="ui-icon-trash" title="Delete"
+		                         action="#{supplierMB.deleteSupplier}"
+		                         update="tabelaSuppliers :messages"
+		                         style="margin-left: 5px"
+		                         styleClass="ui-button-danger"
+		            			 actionListener="#{supplierMB.setSupplier(s)}">
+		            <p:confirm header="Confirmation" message="Delete this supplier?" />
+        		</p:commandButton>
+
+    		</p:column>
+		</p:dataTable>
+		
+		<p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+		    <p:commandButton value="Yes" type="button" styleClass="ui-confirmdialog-yes" icon="ui-icon-check" />
+		    <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no" icon="ui-icon-close" />
+		</p:confirmDialog>
+		
+	</h:form>
+
+	<p:dialog id="meuDialogo" widgetVar="dlgNovo" modal="true">
+
+		<f:facet name="header">
+			<h:outputText id="tituloDialogo"
+				value="#{supplierMB.supplier.id == null ? 'Create New Supplier' : 'Edit Supplier'}" />
+		</f:facet>
+
+		<h:form id="formDialogo">
+			<h:panelGrid id="painelNovo" columns="2" cellpadding="5">
+				<p:outputLabel for="nome" value="Name:" />
+				<p:inputText id="nome" value="#{supplierMB.supplier.nome}"
+					required="true" maxlength="120" requiredMessage="Field Name is required."/>
+				<p:outputLabel for="fundacao" value="Foundation:" />
+				<p:calendar id="fundacao" value="#{supplierMB.supplier.fundacao}"
+					pattern="dd/MM/yyyy" locale="pt"/>				
+				<p:outputLabel for="sede" value="Thirst:" />
+				<p:inputText id="sede" value="#{supplierMB.supplier.sede}"
+					required="true" maxlength="120" requiredMessage="Field Thrist is required."/>
+				<p:commandButton
+					value="#{supplierMB.supplier.id == null ? 'Save' : 'Update'}"
+					action="#{supplierMB.saveOrUpdateSupplier}"
+					update=":formPrincipal:tabelaSuppliers :messages"
+					oncomplete="if (!args.validationFailed) PF('dlgNovo').hide()" />
+			</h:panelGrid>
+		</h:form>
+	</p:dialog>
+
+	<h:form id="formView">
+	    <p:dialog id="dialogoView" header="Supplier Details" widgetVar="dlgView" 
+	              modal="true" resizable="false">
+	              
+	        <h:panelGrid columns="2" cellpadding="5">
+	            <h:outputLabel value="ID:" style="font-weight:bold" />
+	            <h:outputText value="#{supplierMB.supplier.id}" />
+	
+	            <h:outputLabel value="Name:" style="font-weight:bold" />
+	            <h:outputText value="#{supplierMB.supplier.nome}" />
+	            
+	            <h:outputLabel value="Foundation:" style="font-weight:bold" />
+				<h:outputText value="#{supplierMB.supplier.fundacao}">
+				    <f:convertDateTime pattern="dd/MM/yyyy" />
+				</h:outputText>
+			    <h:outputLabel value="Thrist:" style="font-weight:bold" />
+	            <h:outputText value="#{supplierMB.supplier.sede}" />
+	        </h:panelGrid>
+	        
+	        <br/>
+	        
+	        <p:commandButton value="Close" onclick="PF('dlgView').hide()" type="button" />
+	    </p:dialog>
+	</h:form>
+	
+</h:body>
+</html>
